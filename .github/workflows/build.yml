@@ -19,4 +19,4 @@ jobs:
           cd android && ./gradlew assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk ../DuniaDivha.apk
       - uses: softprops/action-gh-release@v2
-        with: {tag_name: "v1.0", files: DuniaDivha.apk}
+        with: {tag_name: "v1.3", files: DuniaDivha.apk}
