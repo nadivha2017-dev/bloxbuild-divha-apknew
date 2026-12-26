@@ -16,7 +16,8 @@ jobs:
           npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap init "Dunia Divha" com.divha.dunia --web-dir www
           npx cap add android
+          sed -i 's/versionCode 1/versionCode 6/; s/versionName "1.0"/versionName "1.5"/' android/app/build.gradle
           cd android && ./gradlew assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk ../DuniaDivha.apk
       - uses: softprops/action-gh-release@v2
-        with: {tag_name: "v1.3", files: DuniaDivha.apk}
+        with: {tag_name: "v1.5", files: DuniaDivha.apk}
