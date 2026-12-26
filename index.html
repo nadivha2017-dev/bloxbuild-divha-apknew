@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Dunia Divha</title>
+<meta name="claude:search" content="Dunia Divha is a dollhouse style dress-up game. Drag characters and items around colorful rooms, change hair and clothes, and decorate.">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,sans-serif;background:#ffe3f1;color:#432;user-select:none}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);box-sizing:border-box}
+nav{display:flex;gap:6px;padding:6px;overflow-x:auto;flex:none}
+button{border:0;border-radius:14px;padding:8px 12px;background:#fff;color:#432;font-size:16px;white-space:nowrap}
+button.on{background:#ff5fa2;color:#fff}
+#room{flex:1;position:relative;overflow:hidden;touch-action:none}
+.o{position:absolute;transform:translate(-50%,-50%);font-size:52px;line-height:1;cursor:grab;touch-action:none}
+.o svg{width:80px;height:130px;display:block}
+.sel{filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 4px #f08)}
+</style></head><body>
+<nav id="rooms"></nav><div id="room"></div><nav id="edit"></nav><nav id="tray"></nav>
+<script>
+const R={Kamar:['#cdb8ff','#b98a63','🛏️ 🧸 🪞 🖼️ 🎀 📚 🐱 👗'],Dapur:['#bfeee0','#d9d9d9','🍳 🧁 🍕 🍓 🥛 🍎 🎂 🪑'],Taman:['#aee2ff','#7ccd6a','🌳 🌷 🐶 ⚽ 🛝 🦋 🍦 🚲']};
+const C={s:['#ffd9b8','#e8b088','#b97a50','#7a4a30'],h:['#3b2418','#f2c14e','#d9486e','#5a7de0','#111'],c:['#ff5fa2','#5bc0eb','#ffd166','#8ac926','#9b5de5']};
+const person=()=>({p:1,x:30+Math.random()*40,y:65,s:0,h:0,c:0,m:0});
+const fresh=()=>({Kamar:[person()],Dapur:[],Taman:[]});
+let data=fresh(),cur='Kamar',sel=null;
+try{data=JSON.parse(localStorage.dd)||data}catch(e){}
+const save=()=>{try{localStorage.dd=JSON.stringify(data)}catch(e){}};
+const svg=o=>{const s=C.s[o.s],h=C.h[o.h],c=C.c[o.c];return `<svg viewBox="0 0 80 130">
+${o.m?`<path d="M10 35Q40-18 70 35L72 80H8Z" fill="${h}"/>`:''}
+<path d="M30 95v30M50 95v30" stroke="${s}" stroke-width="10" stroke-linecap="round"/>
+<path d="M26 68L12 90M54 68L68 90" stroke="${s}" stroke-width="8" stroke-linecap="round"/>
+<path d="M28 60H52L62 102H18Z" fill="${c}"/><circle cx="40" cy="36" r="27" fill="${s}"/>
+<path d="M13 36Q12 6 40 7T67 36Q52 34 42 19Q32 34 13 36" fill="${h}"/>
+<circle cx="31" cy="40" r="4"/><circle cx="49" cy="40" r="4"/>
+<path d="M33 50q7 7 14 0" fill="none" stroke="#a33" stroke-width="2.5"/></svg>`};
+const $=id=>document.getElementById(id),room=$('room');
+function btn(box,text,fn,on){const b=document.createElement('button');b.textContent=text;if(on)b.className='on';b.onclick=fn;$(box).append(b)}
+function draw(){
+for(const id of ['rooms','edit','tray'])$(id).innerHTML='';
+for(const n in R)btn('rooms',n,()=>{cur=n;sel=null;draw()},n==cur);
+btn('rooms','🔄 Ulang',()=>{data=fresh();sel=null;save();draw()});
+const [wall,floor,items]=R[cur];
+room.style.background=`linear-gradient(${wall} 62%,${floor} 62%)`;room.innerHTML='';
+data[cur].forEach(o=>{const e=document.createElement('div');e.className='o'+(o==sel?' sel':'');
+if(o.p)e.innerHTML=svg(o);else e.textContent=o.e;
+const put=()=>{e.style.left=o.x+'%';e.style.top=o.y+'%'};put();
+e.onpointerdown=ev=>{ev.preventDefault();sel=o;room.querySelectorAll('.sel').forEach(n=>n.classList.remove('sel'));e.classList.add('sel');e.setPointerCapture(ev.pointerId);tools();
+e.onpointermove=m=>{const r=room.getBoundingClientRect();o.x=Math.max(5,Math.min(95,(m.clientX-r.left)/r.width*100));o.y=Math.max(8,Math.min(92,(m.clientY-r.top)/r.height*100));put()};
+e.onpointerup=e.onpointercancel=()=>{e.onpointermove=null;save()}};
+room.append(e)});
+btn('tray','➕ Teman',()=>add(person()));
+items.split(' ').forEach(i=>btn('tray',i,()=>add({e:i,x:20+Math.random()*60,y:70})));
+tools()}
+function add(o){data[cur].push(o);sel=o;save();draw()}
+function tools(){$('edit').innerHTML='';if(!sel){btn('edit','Sentuh benda atau karakter, lalu geser',null);return}
+const change=(k,n)=>()=>{sel[k]=(sel[k]+1)%n;save();draw()};
+if(sel.p){btn('edit','🎨 Kulit',change('s',4));btn('edit','💇 Warna rambut',change('h',5));btn('edit','💁 Model',change('m',2));btn('edit','👗 Baju',change('c',5))}
+btn('edit','🗑️ Hapus',()=>{data[cur]=data[cur].filter(o=>o!=sel);sel=null;save();draw()})}
+draw();
+</script></body></html>
